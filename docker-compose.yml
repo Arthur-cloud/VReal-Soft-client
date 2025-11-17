@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  # VReal Frontend
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vreal-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    environment:
+      - VITE_API_URL=${VITE_API_URL:-http://localhost:3000}
+    networks:
+      - vreal-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:80/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  vreal-network:
+    driver: bridge
